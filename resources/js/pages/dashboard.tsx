@@ -567,7 +567,6 @@ export function OrderCard({
                             <SectionLabel>Delivery details</SectionLabel>
                             {order.delivery ? (
                                 <div className="space-y-2">
-                                    {/* Delivery code: compact, lives inside this column */}
                                     {order.delivery.delivery_code &&
                                         order.status === "out_for_delivery" && (
                                             <div className="flex w-fit items-center gap-4 rounded-xl border border-[#D4E8F5] bg-[#F5F8FC] px-3 py-2">

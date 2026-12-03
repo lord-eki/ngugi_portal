@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StorePriceRequest;
 use App\Http\Requests\UpdatePriceRequest;
 use App\Models\Price;
+use App\Models\FeeSetting;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -18,7 +19,8 @@ class PriceController extends Controller
     public function index(): Response
     {
         $prices = Price::get();
-        return Inertia::render('admin/prices/index',['prices' => $prices]);
+        $fees = FeeSetting::first() ?? new FeeSetting(['delivery_fee' => 0, 'instant_fee' => 0]);
+        return Inertia::render('admin/prices/index', ['prices' => $prices, 'fees' => $fees]);
     }
 
     /**
@@ -59,7 +61,7 @@ class PriceController extends Controller
     {
         $price->update($request->validated());
 
-        Inertia::flash('toast',['type' => 'success' , 'message' => "Price updated for bottle size {$price->bottle_size}"]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => "Price updated for bottle size {$price->bottle_size}"]);
         return back();
     }
 
@@ -69,5 +71,26 @@ class PriceController extends Controller
     public function destroy(Price $price)
     {
         //
+    }
+
+    public function updateFees(Request $request)
+    {
+        $validated = $request->validate([
+            'delivery_fee' => ['required', 'numeric', 'min:0'],
+            'instant_fee' => ['required', 'numeric', 'min:0'],
+        ]);
+
+        $fees = FeeSetting::first();
+
+        if (!$fees) {
+            FeeSetting::create($validated);
+        } else {
+            $fees->update($validated);
+        }
+
+        return back()->with('success', 'Fees updated successfully');
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Fees updated successfully']);
+        return back();
     }
 }

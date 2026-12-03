@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\FeeSetting;
 use App\Models\Price;
 
 class PricingService
@@ -11,6 +12,7 @@ class PricingService
         $prices = Price::where('is_active',true)->get()->keyBy('bottle_size');
         $items = [];
         $sub = 0;
+        $fees = FeeSetting::select('delivery_fee','instant_fee')->first();
 
         foreach(['new' => $order['newSizes'] ?? [], 'refill' => $order['refillSizes'] ?? []] as $type => $sizes){
             foreach($sizes as $size => $entry){
@@ -37,10 +39,10 @@ class PricingService
             }
         }
 
-        $charges = [['label' => 'Delivery fee','amount' => config('pricing.delivery_fee')]];
+        $charges = [['label' => 'Delivery fee','amount' => $fees->delivery_fee]];
         
         if(($order['deliverySpeed'] ?? 'standard') === 'instant'){
-            $charges[] = ['label' => 'Instant delivery fee','amount' => config('pricing.instant_fee')];
+            $charges[] = ['label' => 'Instant delivery fee','amount' => $fees->instant_fee];
         }
 
         return ['items' => $items, 'charges' => $charges , 'grand_total' => $sub + array_sum(array_column($charges,'amount'))];
