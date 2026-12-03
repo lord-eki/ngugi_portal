@@ -1,5 +1,5 @@
 import { Link, usePage } from "@inertiajs/react";
-import { LayoutGrid, Menu, Droplet, Users, Settings } from "lucide-react";
+import { LayoutGrid, Menu, Droplet, Users, Settings, DollarSign } from "lucide-react";
 import AppLogo from "@/components/app-logo";
 import AppLogoIcon from "@/components/app-logo-icon";
 import { Breadcrumbs } from "@/components/breadcrumbs";
@@ -51,6 +51,11 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                     title: "Set Prices",
                     href: "/admin/prices",
                     icon: Settings
+                  },
+                     {
+                    title: "Payments",
+                    href: "/admin/transactions",
+                    icon: DollarSign
                   }
               ]
             : []),

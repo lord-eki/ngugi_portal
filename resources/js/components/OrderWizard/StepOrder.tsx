@@ -164,8 +164,8 @@ export default function StepOrder({
                     type === "refill"
                         ? `Refill ${size.label}`
                         : entry.isBundle
-                          ? `New ${size.label} bundle ×${entry.bundleQty} (pack of ${entry.bundleSize})`
-                          : `New ${size.label} ×${entry.qty}`;
+                            ? `New ${size.label} bundle ×${entry.bundleQty} (pack of ${entry.bundleSize})`
+                            : `New ${size.label} ×${entry.qty}`;
                 items.push({ label, amount });
                 sub += amount;
             });
@@ -179,19 +179,25 @@ export default function StepOrder({
             processMap(newSizes, "new");
         }
 
-        const delivery = sub > 0 ? fees.deliveryFee : 0;
-        const instant =
-            deliverySpeed === "instant" && sub > 0 ? fees.instantFee : 0;
+        const delivery = sub > 0
+            ? deliverySpeed === "instant"
+                ? fees.instantFee
+                : fees.deliveryFee
+            : 0;
+     
 
         if (delivery) {
-            items.push({ label: "Delivery fee", amount: delivery });
+            items.push({
+                label: deliverySpeed === "instant"
+                    ? "Instant delivery fee"
+                    : "Delivery fee",
+                amount: delivery
+            });
         }
 
-        if (instant) {
-            items.push({ label: "Instant delivery fee", amount: instant });
-        }
+    
 
-        return { grandTotal: sub + delivery + instant, lineItems: items };
+        return { grandTotal: sub + delivery, lineItems: items };
     }, [selectedTypes, refillSizes, newSizes, deliverySpeed, sizes, fees]);
 
     const hasItems = lineItems.some((i) => !i.label.includes("fee"));
@@ -225,11 +231,10 @@ export default function StepOrder({
                                 key={size.id}
                                 type="button"
                                 onClick={() => toggleSize(type, size.id)}
-                                className={`relative rounded-xl border-2 p-3 text-left transition-all ${
-                                    selected
-                                        ? "border-[#1A4A7A] bg-[#EEF6FF]"
-                                        : "border-[#D4E8F5] bg-white hover:border-[#9ECBE8]"
-                                }`}
+                                className={`relative rounded-xl border-2 p-3 text-left transition-all ${selected
+                                    ? "border-[#1A4A7A] bg-[#EEF6FF]"
+                                    : "border-[#D4E8F5] bg-white hover:border-[#9ECBE8]"
+                                    }`}
                             >
                                 {selected && (
                                     <span className="absolute top-2 right-2 flex h-4 w-4 items-center justify-center rounded-full bg-[#1A4A7A]">
@@ -328,12 +333,11 @@ export default function StepOrder({
                                                                     },
                                                                 )
                                                             }
-                                                            className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all ${
-                                                                entry.bundleSize ===
+                                                            className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all ${entry.bundleSize ===
                                                                 pack
-                                                                    ? "border-[#1A4A7A] bg-[#1A4A7A] text-white"
-                                                                    : "border-[#C4DDEF] bg-white text-[#4A6A8A] hover:border-[#1A4A7A]"
-                                                            }`}
+                                                                ? "border-[#1A4A7A] bg-[#1A4A7A] text-white"
+                                                                : "border-[#C4DDEF] bg-white text-[#4A6A8A] hover:border-[#1A4A7A]"
+                                                                }`}
                                                         >
                                                             Pack of {pack} · KES{" "}
                                                             {(
@@ -455,11 +459,10 @@ export default function StepOrder({
                                 key={type}
                                 type="button"
                                 onClick={() => toggleType(type)}
-                                className={`relative rounded-2xl border-2 p-5 text-left transition-all ${
-                                    selected
-                                        ? "border-[#1A4A7A] bg-[#EEF6FF]"
-                                        : "border-[#D4E8F5] bg-[#F9FBFD] hover:border-[#9ECBE8]"
-                                }`}
+                                className={`relative rounded-2xl border-2 p-5 text-left transition-all ${selected
+                                    ? "border-[#1A4A7A] bg-[#EEF6FF]"
+                                    : "border-[#D4E8F5] bg-[#F9FBFD] hover:border-[#9ECBE8]"
+                                    }`}
                             >
                                 {selected && (
                                     <span className="absolute top-3 right-3 flex h-5 w-5 items-center justify-center rounded-full bg-[#1A4A7A]">
@@ -620,7 +623,7 @@ export default function StepOrder({
                                 id: "instant" as const,
                                 label: "Instant",
                                 desc: "Your order alone · fastest",
-                                fee: `KES ${fees.deliveryFee + fees.instantFee}`,
+                                fee: `KES ${fees.instantFee}`,
                             },
                         ].map((opt) => {
                             const active = deliverySpeed === opt.id;
@@ -630,11 +633,10 @@ export default function StepOrder({
                                     key={opt.id}
                                     type="button"
                                     onClick={() => setDeliverySpeed(opt.id)}
-                                    className={`relative rounded-2xl border-2 p-4 text-left transition-all ${
-                                        active
-                                            ? "border-[#1A4A7A] bg-[#EEF6FF]"
-                                            : "border-[#D4E8F5] bg-[#F9FBFD] hover:border-[#9ECBE8]"
-                                    }`}
+                                    className={`relative rounded-2xl border-2 p-4 text-left transition-all ${active
+                                        ? "border-[#1A4A7A] bg-[#EEF6FF]"
+                                        : "border-[#D4E8F5] bg-[#F9FBFD] hover:border-[#9ECBE8]"
+                                        }`}
                                 >
                                     {active && (
                                         <span className="absolute top-3 right-3 flex h-4 w-4 items-center justify-center rounded-full bg-[#1A4A7A]">

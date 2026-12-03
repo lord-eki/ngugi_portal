@@ -12,6 +12,7 @@ use App\Http\Controllers\MpesaController;
 use App\Http\Controllers\Rider\DashboardController as RiderDashboardController;
 use App\Http\Controllers\Rider\RiderEmailVerificationController;
 use App\Http\Controllers\RiderAvailabilityController;
+use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\WithdrawalController;
 use App\Models\FeeSetting;
 use App\Models\Order;
@@ -24,11 +25,13 @@ Route::get('/', function () {
     $prices = Price::where('is_active', true)->orderBy('sort_order')->get();
     $fees = FeeSetting::select('delivery_fee','instant_fee')->first();
 
+
+
     return Inertia::render(
         'welcome',
         [
             'prices' => $prices,
-            'fees' => ['deliveryFee' => $fees->delivery_fee ?? 0,'instantFee' => $fees->instant_fee ?? 0]
+            'fees' => ['deliveryFee' => (float) $fees->delivery_fee ?? 0,'instantFee' => (float) $fees->instant_fee ?? 0]
         ]
     );
 })->name('home');
@@ -77,6 +80,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/prices', [PriceController::class, 'store'])->name('prices.store');
         Route::patch('/prices/{price}', [PriceController::class, 'update'])->name('prices.update');
         Route::patch('/fees', [PriceController::class, 'updateFees']);
+
+        Route::get('/transactions', TransactionController::class)->name('transactions');
 
         Route::get('/refillers', [RefillerController::class, 'index'])->name('refillers.index');
         Route::post('/refillers', [RefillerController::class, 'store'])->name('refillers.store');

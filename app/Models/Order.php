@@ -47,6 +47,11 @@ class Order extends Model
         return $this->belongsTo(Refiller::class);
     }
 
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
     public function getStatusLabelAttribute(): string
     {
         return match ($this->status) {
