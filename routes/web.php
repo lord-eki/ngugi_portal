@@ -23,15 +23,17 @@ use Inertia\Inertia;
 
 Route::get('/', function () {
     $prices = Price::where('is_active', true)->orderBy('sort_order')->get();
-    $fees = FeeSetting::select('delivery_fee','instant_fee')->first();
-
+    $fees = FeeSetting::select('delivery_fee', 'instant_fee')->first();
 
 
     return Inertia::render(
         'welcome',
         [
             'prices' => $prices,
-            'fees' => ['deliveryFee' => (float) $fees->delivery_fee ?? 0,'instantFee' => (float) $fees->instant_fee ?? 0]
+            'fees' => [
+                'deliveryFee' => (float) ($fees?->delivery_fee ?? 0),
+                'instantFee' => (float) ($fees?->instant_fee ?? 0),
+            ],
         ]
     );
 })->name('home');
